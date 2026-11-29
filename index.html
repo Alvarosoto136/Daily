@@ -760,9 +760,9 @@ html.dark .bcman input{background:#2c2c2e;border-color:#38383a;color:var(--text)
 <body>
 <div id="splash" aria-hidden="true"><div class="spg"><span class="spw"><span>Daily</span></span><span class="spdw"><span class="spd"></span><span class="spcal" id="spcal"></span></span></div></div>
 <script>
-// Pantalla de carga: calendario con hoy en rojo → el resto desaparece → el círculo se hace el punto de "Daily."
+// Pantalla de carga: calendario con el 25 en rojo (como el icono) → el resto desaparece → el círculo se hace el punto de "Daily."
 (function(){
-  const t=new Date(), cal=document.getElementById('spcal'), off=[-8,-7,-6,-1,0,1,6,7,8];
+  const t=new Date(2026,10,25), cal=document.getElementById('spcal'), off=[-8,-7,-6,-1,0,1,6,7,8];   // siempre 25, como el icono
   cal.innerHTML = off.map(o=>{ const d=new Date(t); d.setDate(t.getDate()+o); return `<span class="${o===0?'c':'o'}">${d.getDate()}</span>`; }).join('');
 })();
 </script>
@@ -1754,7 +1754,7 @@ setTimeout(()=>{ const sp=$('#splash'); if (sp) sp.remove(); }, 2750);
 if ('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 // Si llega una versión nueva mientras la app está abierta, recarga una vez
 // Si hay versión nueva: recarga al momento si acabas de abrir la app (tapado por la pantalla de carga); si no, la verás la próxima vez
-const BUILD='b20261129a';
+const BUILD='b20261129b';
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller){ fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/const BUILD='([^']+)'/); if (m && m[1]!==BUILD && !sessionStorage.getItem('dly-rl-'+m[1])){ sessionStorage.setItem('dly-rl-'+m[1],'1'); caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload()); } }).catch(()=>{}); }
 if ('serviceWorker' in navigator){ const had=!!navigator.serviceWorker.controller; let rl=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if (rl || !had) return; rl=true; location.reload(); }); }
 const AI_ICON = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>`;
