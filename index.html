@@ -1382,13 +1382,12 @@ function manualModal(){
 }
 function newProductModal(){
   const cats = GROUPS.map(g=>g.id);
-  openModal(`<h2>Nuevo producto</h2><p class="s">Escanea el código de barras y se rellena solo. Si el producto no aparece, haz una foto a la tabla nutricional.</p>
-    <div class="scanrow"><button type="button" class="scanbtn" id="bcBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span id="bcTxt">Código de barras</span></button>
-    <label class="scanbtn alt" id="scanLbl"><input type="file" accept="image/*" capture="environment" id="scanIn" hidden>
+  openModal(`<h2>Nuevo producto</h2><p class="s" id="npSub">Haz una foto a la tabla nutricional y se rellena sola. Tú solo pon el nombre.</p>
+    <div class="scanrow"><button type="button" class="scanbtn" id="scanLbl">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
-      <span id="scanTxt">Foto a la tabla</span></label></div>
-    <div id="bcBox" class="bcbox" hidden><div class="bcv"><video id="bcVid" playsinline muted></video><i class="bcline"></i></div>
-      <div class="bcman"><input id="bcCode" inputmode="numeric" placeholder="o escribe el código" autocomplete="off"><button type="button" class="btn" id="bcGo">Buscar</button></div></div>
+      <span id="scanTxt">Foto a la tabla nutricional</span></button></div>
+    <div id="camBox" class="bcbox" hidden><div class="bcv"><video id="camVid" playsinline muted></video></div>
+      <div class="bcman"><button type="button" class="btn primary" id="camShot" style="flex:1">Hacer foto</button><label class="btn" id="camGal">Galería<input type="file" accept="image/*" id="scanIn" hidden></label></div></div>
     <form id="fNew">
       <div class="row2"><div class="field"><label>Nombre</label><input name="n" required placeholder="Ej. Yogur de coco"></div>
       <div class="field"><label>Marca (opcional)</label><input name="marca"></div></div>
@@ -1408,14 +1407,15 @@ function newProductModal(){
     db.custom.unshift(p); save(); closeModal(); ui.group=p.cat; ui.step=3; ui.q=''; ui.sel=p.id; ui.selGrams=null; ui.focusGrams=true;
     renderPicker(); toast('Producto guardado'); };
   aiAvail();
-  $('#bcBtn').onclick = ()=> { if (!$('#bcBox').hidden){ bcStop(); $('#bcBox').hidden=true; return; } bcStart(); };
-  $('#bcGo').onclick = ()=> { const v=($('#bcCode').value||'').replace(/\D/g,''); if (v.length<8){ toast('El código tiene 8 o 13 números'); return; } bcLookup(v); };
-  $('#bcCode').onkeydown = e=>{ if (e.key==='Enter'){ e.preventDefault(); $('#bcGo').click(); } };
-  $('#scanIn').onchange = async ev => { const file=ev.target.files[0]; ev.target.value=''; if (!file) return;
-    if (!AI.key && !(SAMPLE && SAMPLE_IMG)){ toast('La foto a la tabla solo funciona dentro de Claude'); return; }
+  $('#scanLbl').onclick = ()=> { if (!$('#camBox').hidden){ bcStop(); $('#camBox').hidden=true; return; } camStart(); };
+  $('#camShot').onclick = ()=> { const v=$('#camVid'); if (!v || !v.videoWidth) return; const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)), cv=document.createElement('canvas');
+    cv.width=Math.round(v.videoWidth*k); cv.height=Math.round(v.videoHeight*k); cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+    const data=cv.toDataURL('image/jpeg',.88).split(',')[1]; bcStop(); $('#camBox').hidden=true; readLabel(data); };
+  $('#scanIn').onchange = async ev => { const file=ev.target.files[0]; ev.target.value=''; if (!file) return; bcStop(); $('#camBox').hidden=true; readLabel(await imgToB64(file,1600)); };
+  async function readLabel(data){
+    if (!AI.key && !(SAMPLE && SAMPLE_IMG)){ toast('Para leer la foto hace falta la IA'); return; }
     const lbl=$('#scanLbl'), txt=$('#scanTxt'); lbl.classList.add('busy'); txt.textContent='Leyendo la etiqueta…';
     try {
-      const data = await imgToB64(file, 1600);
       const PROMPT = `Esta es la foto de la tabla de información nutricional de un alimento. Lee los valores POR 100 g (o 100 ml). Si solo hay valores por ración, conviértelos a 100 g usando el peso de la ración. No inventes: si un valor no se lee bien, pon null.
 Responde SOLO con un JSON así: {"k":kcal,"p":proteinas_g,"c":hidratos_g,"g":grasas_g,"marca":"marca si se ve o null","u":gramos_por_unidad_si_la_etiqueta_indica_unidad_o_null,"cat":"una de: ${GROUPS.map(g=>g.id).join(', ')}","e":"un emoji que represente el alimento","dudas":"texto corto si algún dato no se lee bien, o null"}`;
       let t='';
@@ -1435,49 +1435,23 @@ Responde SOLO con un JSON así: {"k":kcal,"p":proteinas_g,"c":hidratos_g,"g":gra
       txt.textContent = miss.length ? 'Revisa los campos vacíos' : 'Tabla leída ✓';
       if (d.dudas || miss.length) toast(d.dudas || 'No se ha leído algún dato, revísalo');
       f.n.focus();
-    } catch(err){ txt.textContent='Escanear tabla nutricional';
+    } catch(err){ txt.textContent='Foto a la tabla nutricional';
       const S=aiSdk||{}; toast((S.AuthenticationError && err instanceof S.AuthenticationError) ? 'La clave de API no es válida' : 'No he podido leer la etiqueta. Prueba otra foto'); }
     finally { lbl.classList.remove('busy'); }
-  };
+  }
 }
-// Código de barras: cámara + BarcodeDetector, y búsqueda en Open Food Facts
-let bcStream=null, bcTimer=null;
-function bcStop(){ clearTimeout(bcTimer); bcTimer=null; if (bcStream){ bcStream.getTracks().forEach(t=>t.stop()); bcStream=null; } }
-async function bcStart(){
-  const box=$('#bcBox'), v=$('#bcVid'); box.hidden=false; $('#bcTxt').textContent='Apunta al código';
-  if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia){ box.classList.add('noc'); $('#bcTxt').textContent='Código de barras'; $('#bcCode').focus(); toast('Este navegador no lee códigos con la cámara: escríbelo'); return; }
+// Cámara dentro de la app (sin salir a la app de cámara, que en Android puede reiniciar la PWA)
+let bcStream=null;
+function bcStop(){ if (bcStream){ bcStream.getTracks().forEach(t=>t.stop()); bcStream=null; } }
+async function camStart(){
+  const box=$('#camBox'), v=$('#camVid');
+  if (!navigator.mediaDevices?.getUserMedia){ $('#scanIn').click(); return; }
+  box.hidden=false; box.classList.remove('noc');
   try {
-    bcStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}}, audio:false});
-    if (!$('#bcVid')){ bcStop(); return; }
+    bcStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+    if (!$('#camVid')){ bcStop(); return; }
     v.srcObject=bcStream; await v.play();
-    const det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-    const tick = async ()=>{ if (!bcStream) return;
-      try { const r = await det.detect(v); if (r.length){ const code=r[0].rawValue; if (navigator.vibrate) navigator.vibrate(40); bcStop(); $('#bcCode').value=code; return bcLookup(code); } } catch(_){}
-      bcTimer=setTimeout(tick, 200); };
-    tick();
-  } catch(err){ box.classList.add('noc'); $('#bcTxt').textContent='Código de barras'; toast('No se ha podido abrir la cámara: escribe el código'); $('#bcCode').focus(); }
-}
-async function bcLookup(code){
-  const f=$('#fNew'); if (!f) return; $('#bcTxt').textContent='Buscando…'; $('#bcBtn').classList.add('busy');
-  try {
-    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments`);
-    const j = r.ok ? await r.json() : null, pr = j && j.status===1 && j.product;
-    const n = pr && pr.nutriments || {};
-    const kc = n['energy-kcal_100g']!=null ? +n['energy-kcal_100g'] : (n.energy_100g!=null ? +n.energy_100g/4.184 : null);
-    const vals = {k:kc, p:n.proteins_100g, c:n.carbohydrates_100g, g:n.fat_100g};
-    if (!pr || Object.values(vals).every(x=>x==null)){ $('#bcBox').hidden=true; $('#bcTxt').textContent='Código de barras';
-      $('#scanLbl').classList.add('pulse'); setTimeout(()=>$('#scanLbl')?.classList.remove('pulse'),2400);
-      toast('Producto no encontrado: haz una foto a la tabla'); return; }
-    const set=(k,v)=>{ if (v!=null && v!=='' && f[k]){ f[k].value=v; f[k].classList.add('filled'); setTimeout(()=>f[k]?.classList.remove('filled'),900); } };
-    ['k','p','c','g'].forEach(k=>set(k, vals[k]!=null ? +vals[k] : null));
-    const nm=(pr.product_name_es||pr.product_name||'').trim(); if (nm && !f.n.value) set('n', nm);
-    const br=(pr.brands||'').split(',')[0].trim(); if (br && !f.marca.value) set('marca', br);
-    $('#bcBox').hidden=true; const miss=['k','p','c','g'].filter(k=>vals[k]==null);
-    $('#bcTxt').textContent = miss.length ? 'Faltan datos' : 'Encontrado ✓';
-    if (miss.length) toast('Faltan datos de la etiqueta: rellénalos o haz foto a la tabla');
-    f.n.focus(); f.n.select();
-  } catch(_){ $('#bcTxt').textContent='Código de barras'; toast('Sin conexión con la base de datos. Prueba la foto a la tabla'); }
-  finally { $('#bcBtn')?.classList.remove('busy'); }
+  } catch(err){ box.classList.add('noc'); toast('No se ha podido abrir la cámara: elige la foto de la galería'); }
 }
 function imgToB64(file, max){ return new Promise((ok,ko)=>{ const r=new FileReader(); r.onerror=ko; r.onload=()=>{ const im=new Image(); im.onerror=ko; im.onload=()=>{ const k=Math.min(1, max/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); ok(cv.toDataURL('image/jpeg',.88).split(',')[1]); }; im.src=r.result; }; r.readAsDataURL(file); }); }
 function avHTML(foto, nombre){ if (foto) return `<img src="${foto}" alt="">`; const i=(nombre||'').trim().charAt(0).toUpperCase(); return i ? `<b>${esc(i)}</b>` : `<svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5z"/></svg>`; }
@@ -1780,7 +1754,7 @@ setTimeout(()=>{ const sp=$('#splash'); if (sp) sp.remove(); }, 2750);
 if ('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 // Si llega una versión nueva mientras la app está abierta, recarga una vez
 // Si hay versión nueva: recarga al momento si acabas de abrir la app (tapado por la pantalla de carga); si no, la verás la próxima vez
-const BUILD='b20261128j';
+const BUILD='b20261129a';
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller){ fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/const BUILD='([^']+)'/); if (m && m[1]!==BUILD && !sessionStorage.getItem('dly-rl-'+m[1])){ sessionStorage.setItem('dly-rl-'+m[1],'1'); caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload()); } }).catch(()=>{}); }
 if ('serviceWorker' in navigator){ const had=!!navigator.serviceWorker.controller; let rl=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if (rl || !had) return; rl=true; location.reload(); }); }
 const AI_ICON = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>`;
@@ -1791,7 +1765,7 @@ const AI_SUGG = ['¿Qué ceno hoy para llegar a mi proteína?', '¿Cómo voy est
 // IA gratis: dentro de Claude (artefacto) se usa la cuenta de Claude del usuario, sin clave de API
 let SAMPLE=null, SAMPLE_IMG=false;
 function aiOn(){ return !!SAMPLE || !!AI.key; }
-function aiAvail(){ const a=$('#aiBtn'); if (a) a.classList.toggle('noai', !aiOn()); const s=$('#scanLbl'); if (s) s.classList.toggle('noai', !(SAMPLE&&SAMPLE_IMG) && !AI.key); const k=$('#aiKey'); if (k) k.classList.toggle('noai', !!SAMPLE); const IN_ART=!!(window.claude && window.claude.use); const bc=$('#bcBtn'); if (bc) bc.classList.toggle('noai', IN_ART); if (IN_ART && $('#scanLbl') && !$('#scanLbl').classList.contains('noai')) $('#scanLbl').style.flex='1'; }
+function aiAvail(){ const a=$('#aiBtn'); if (a) a.classList.toggle('noai', !aiOn()); const s=$('#scanLbl'); if (s) s.classList.toggle('noai', !(SAMPLE&&SAMPLE_IMG) && !AI.key); const k=$('#aiKey'); if (k) k.classList.toggle('noai', !!SAMPLE); const sub=$('#npSub'); if (sub && s) sub.textContent = s.classList.contains('noai') ? 'Copia los valores de la etiqueta (por cada 100 g).' : 'Haz una foto a la tabla nutricional y se rellena sola. Tú solo pon el nombre.'; const IN_ART=!!(window.claude && window.claude.use); const bc=$('#bcBtn'); if (bc) bc.classList.toggle('noai', IN_ART); if (IN_ART && $('#scanLbl') && !$('#scanLbl').classList.contains('noai')) $('#scanLbl').style.flex='1'; }
 try { if (window.claude && typeof window.claude.use==='function') window.claude.use('sample').then(sm=>{ SAMPLE=sm||null; aiAvail();
   if (sm && sm.limits) sm.limits().then(l=>{ SAMPLE_IMG=!!(l&&l.images); aiAvail(); }).catch(()=>{}); }).catch(()=>{}); } catch(_){}
 setTimeout(aiAvail,0); document.addEventListener('DOMContentLoaded', aiAvail);
