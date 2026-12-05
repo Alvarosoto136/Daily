@@ -231,6 +231,7 @@ main{max-width:1240px;margin:0 auto;padding:28px 32px 110px}
 @keyframes inL{from{opacity:0;transform:translateX(-60px)}}
 .bigs{display:grid;gap:16px}
 .bigs.m3{grid-template-columns:repeat(3,1fr)}
+.bigs.m4{grid-template-columns:repeat(4,1fr)}
 .bigs.m5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .bigs.m5 .big{padding:22px 16px;min-height:190px}
 .bigs.m5 .bn{font-size:18px}
@@ -545,7 +546,7 @@ html.dark .bnum.def{color:#30d158}html.dark .bnum.sup{color:#ff9f0a}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media (max-width:980px){
-  .bigs.m3{grid-template-columns:1fr}
+  .bigs.m3,.bigs.m4{grid-template-columns:1fr}
   .bigs.m5{grid-template-columns:repeat(2,1fr)}
   .layout,.hist{grid-template-columns:1fr}
   .side{position:static}
@@ -966,6 +967,7 @@ window.HEVY = [
 /* ---------- Datos ---------- */
 const LS = 'nutri.v1';
 const MEALS = [
+  {id:'desayuno', name:'Desayuno', icon:'☕'},
   {id:'comida', name:'Comida', icon:'🍽️'},
   {id:'snack',  name:'Snack',  icon:'🥨'},
   {id:'cena',   name:'Cena',   icon:'🌙'},
@@ -1024,14 +1026,14 @@ function animSwap(fn){
 }
 const fmtDay = k => new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'}).format(dateOf(k));
 function addDays(k,n){ const d=dateOf(k); d.setDate(d.getDate()+n); return keyOf(d); }
-function defaultMeal(){ const h=new Date().getHours(); return h<16?'comida':h<20?'snack':'cena'; }
+function defaultMeal(){ const h=new Date().getHours(); return h<11?'desayuno':h<16?'comida':h<20?'snack':'cena'; }
 const qtyToGrams = (p,q) => p.u ? q*p.u : q;
 const calcLine = v => `<b>${fk(v.k)} kcal</b> · P ${fm(v.p)} · C ${fm(v.c)} · G ${fm(v.g)}`;
 function calc(prod, grams){ const f=(grams||0)/100; return {k:prod.k*f, p:prod.p*f, c:prod.c*f, g:prod.g*f}; }
 function emoHTML(p){ return p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${p.e||'🍽️'}'))">` : esc(p.e||'🍽️'); }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),1800); }
 
-function dayData(k){ return db.days[k] || {comida:[],snack:[],cena:[]}; }
+function dayData(k){ return db.days[k] || {desayuno:[],comida:[],snack:[],cena:[]}; }
 function totals(k, meal){
   const d = dayData(k); const t={k:0,p:0,c:0,g:0};
   (meal?[meal]:MEALS.map(m=>m.id)).forEach(m => (d[m]||[]).forEach(e => { const v=calc(e.prod,e.grams); t.k+=v.k;t.p+=v.p;t.c+=v.c;t.g+=v.g; }));
@@ -1059,7 +1061,7 @@ function renderPicker(dir){
   const st = $('#stage');
   if (ui.step===1){
     $('#crumbs').innerHTML = `<h2>¿Qué vas a registrar?</h2>${dots}`;
-    st.innerHTML = `<div class="bigs m3">${MEALS.map(m=>
+    st.innerHTML = `<div class="bigs m4">${MEALS.map(m=>
       `<button class="big" data-meal="${m.id}"><div class="bi">${m.icon}</div><div class="bn">${m.name}</div></button>`).join('')}</div>`;
   } else if (ui.step===2){
     $('#crumbs').innerHTML = `${back}<div class="path"><button data-goto="1">${mealName()}</button></div>${dots}`;
@@ -1135,7 +1137,7 @@ function summaryHTML(k){
 function logHTML(k, editable){
   const d = dayData(k);
   ui.open = ui.open || {};
-  return ['comida','cena','snack'].map(id=>MEALS.find(m=>m.id===id)).map((m,i)=>{
+  return ['desayuno','comida','cena','snack'].map(id=>MEALS.find(m=>m.id===id)).map((m,i)=>{
     const items = d[m.id]||[], t = totals(k,m.id), open = ui.open[m.id] && items.length;
     return `${i?'<hr>':''}<div class="mg ${open?'open':''}" data-mg="${m.id}">
       <button class="mhead" ${items.length?'':'disabled'}><span class="mt">${m.icon} ${m.name}</span>
@@ -1825,7 +1827,7 @@ setTimeout(()=>{ const sp=$('#splash'); if (sp) sp.remove(); }, 2750);
 if ('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 // Si llega una versión nueva mientras la app está abierta, recarga una vez
 // Si hay versión nueva: recarga al momento si acabas de abrir la app (tapado por la pantalla de carga); si no, la verás la próxima vez
-const BUILD='b20261205b';
+const BUILD='b20261205c';
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller){ fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/const BUILD='([^']+)'/); if (m && m[1]!==BUILD && !sessionStorage.getItem('dly-rl-'+m[1])){ sessionStorage.setItem('dly-rl-'+m[1],'1'); caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload()); } }).catch(()=>{}); }
 if ('serviceWorker' in navigator){ const had=!!navigator.serviceWorker.controller; let rl=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if (rl || !had) return; rl=true; location.reload(); }); }
 const AI_ICON = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>`;
