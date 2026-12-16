@@ -861,13 +861,13 @@ html.dark .bcman input{background:#2c2c2e;border-color:#38383a;color:var(--text)
 window.ALIMENTOS = [
   // Proteína
   {n:"Solomillo de pavo", e:"🦃", cat:"Proteína", marca:"Mercadona", k:96, p:23, c:1.0, g:0.5},
-  {n:"Pechugas de pollo", e:"🍗", cat:"Proteína", marca:"Mercadona", k:106, p:22, c:0, g:1.8},
+  {n:"Pechugas de pollo", e:"🍗", cat:"Proteína", marca:"Mercadona", k:108, p:22, c:0.5, g:1.8},   /* etiqueta web Mercadona (filetes y pechugas enteras, 16 dic 2026) */
   {n:"Lonchas de pollo", e:"🥓", cat:"Proteína", marca:"Hacendado", k:89, p:18.1, c:1, g:1.7},
   {n:"Claras de huevo", e:"🥚", cat:"Proteína", marca:"Huevos Guillén", k:42, p:11, c:0.5, g:0.5},
   {n:"Queso cottage", e:"🧀", cat:"Proteína", marca:"Hacendado", k:102, p:14, c:2.3, g:4.0},
-  {n:"Cottage 0%", e:"🧀", cat:"Proteína", k:66, p:12, c:4.5, g:0},
+  {n:"Cottage 0%", e:"🧀", cat:"Proteína", marca:"Eroski", k:66, p:12, c:4.5, g:0},
   {n:"Secreto", e:"🥩", cat:"Proteína", k:114, p:21, c:0, g:3.3},   /* etiqueta: hidratos <0,5 g → 0 */
-  {n:"Yogur griego", e:"🥣", cat:"Proteína", marca:"Hacendado", k:60, p:5.8, c:4.7, g:2.0},
+  {n:"Yogur griego", e:"🥣", cat:"Proteína", marca:"Hacendado", k:60, p:5.8, c:4.7, g:2.0},   /* griego natural ligero 2 % MG */
   {n:"Yogur proteinas", e:"🥛", cat:"Proteína", marca:"Hacendado", k:52, p:10, c:3.1, g:0.5},
   {n:"Yogur de fresa", e:"🍓", cat:"Proteína", marca:"Hacendado", u:120, k:53, p:8.3, c:5.0, g:0.5},
   {n:"Mozzarella", e:"🧀", cat:"Proteína", marca:"Hacendado", k:283, p:21, c:2.5, g:21},
@@ -879,22 +879,25 @@ window.ALIMENTOS = [
   // Fruta
   {n:"Piña", e:"🍍", cat:"Fruta", marca:"Hacendado", k:58, p:0.5, c:14, g:0},
   {n:"Plátano", e:"🍌", cat:"Fruta", marca:"Mercadona", k:94, p:1.2, c:20, g:0.3},   /* por 100 g sin cáscara (porción comestible); se registra en gramos */
-  {n:"Kiwi", e:"🥝", cat:"Fruta", marca:"Mercadona", k:51, p:1.0, c:10.6, g:0.6},   /* por 100 g sin piel (porción comestible); se registra en gramos */
+  {n:"Kiwi", e:"🥝", cat:"Fruta", marca:"Zespri Green", k:4900/92.5, p:1.0, c:9.8, g:0.6},   /* por 100 g sin piel; se registra en gramos. Zespri (web UK): 49 kcal por kiwi medio de 92,5 g y 9,8 g de HC por 100 g. Zespri no publica proteína ni grasa: se mantienen 1,0 y 0,6 */
   {n:"Manzana", e:"🍎", cat:"Fruta", marca:"Mercadona", u:170, k:50, p:0.3, c:11.4, g:0.3},
   {n:"Frutos rojos congelados", e:"🫐", cat:"Fruta", marca:"Hacendado", k:40, p:0.9, c:6.4, g:0},
+  {n:"Patata con piel (air fryer)", e:"🥔", cat:"Carbohidrato", k:93, p:2.5, c:19.0, g:0.13},   /* sin etiqueta: USDA FDC 170093, asada con piel, peso ya cocinado. HC 21,2 − 2,2 de fibra = 19,0 (como en las etiquetas europeas) */
   // Verdura
   {n:"Cebolla", e:"🧅", cat:"Verdura", marca:"Hacendado", k:42, p:1.2, c:7.9, g:0.2},
   {n:"Pimiento", e:"🫑", cat:"Verdura", marca:"Hacendado", k:28, p:0.9, c:4.5, g:0.4},
+  {n:"Gelatina 0% sabor golosina", e:"🍬", cat:"Fruta", marca:"Hacendado", u:100, k:1, p:0, c:0.2, g:0},   /* cereza, cola y sandía; etiqueta web Mercadona; 1 ud = 100 g */
   // Salsa
-  {n:"Tomate frito", e:"🍅", cat:"Salsa", marca:"Hacendado", k:81, p:1.4, c:11.6, g:3.0},
-  {n:"Ketchup", e:"🥫", cat:"Salsa", marca:"Hacendado", k:83, p:1.7, c:17.8, g:0},
-  {n:"Aceite de oliva virgen", e:"🫒", cat:"Grasa", marca:"Hacendado", k:819, p:0, c:0, g:91},
+  {n:"Tomate frito", e:"🍅", cat:"Salsa", marca:"Eroski Basic", k:73, p:1.2, c:8.9, g:3.5},   /* web Eroski (16 dic 2026). El Hacendado es 81/1,4/11,6/3,0 */
+  {n:"Ketchup Zero (salsa de tomate sin azúcares añadidos)", e:"🥫", cat:"Salsa", marca:"Hacendado", k:83, p:1.7, c:17.8, g:0},   /* etiqueta web Mercadona */
+  {n:"Ketchup", e:"🥫", cat:"Salsa", marca:"Hacendado", k:115, p:1.3, c:27.0, g:0},   /* etiqueta web Mercadona (bote 600 g) */
+  {n:"Aceite de oliva virgen", e:"🫒", cat:"Grasa", marca:"Hacendado", k:819/0.91, p:0, c:0, g:91/0.91},   /* POR 100 g (se pesa en gramos). La etiqueta da 819 kcal y 91 g de grasa por 100 ml; 91 g de grasa en 100 ml implica 0,91 g/ml → 900 kcal y 100 g de grasa por 100 g */
   {n:"Nueces sin cáscara", e:"🌰", cat:"Grasa", marca:"Hacendado", k:716, p:17.0, c:2.2, g:69.6},
-  {n:"Avellanas", e:"🌰", cat:"Grasa", k:710, p:18, c:3.0, g:68},
+  {n:"Avellanas", e:"🌰", cat:"Grasa", marca:"Hacendado", k:710, p:18, c:3.0, g:68},   /* avellana tostada 0 % sal, foto de la etiqueta */
   {n:"Aguacate", e:"🥑", cat:"Grasa", k:160, p:2.0, c:8.53, g:14.66},   /* sin etiqueta: valores de referencia USDA, aguacate crudo */
   {n:"Espelta", e:"🌾", cat:"Carbohidrato", marca:"Hacendado", k:364, p:14.6, c:66.0, g:2.7},
   {n:"Rigatoni", e:"🍝", cat:"Carbohidrato", k:354, p:14.0, c:70.2, g:1.3},
-  {n:"Masa de crepes de proteína", e:"🥞", cat:"Carbohidrato", k:353.6/2.53, p:27.325/2.53, c:33.705/2.53, g:11.943/2.53},   /* por 100 g de masa; se registra en gramos. Por cada huevo (253 g de masa): 1 huevo camperas Hacendado (53 g = 636 g caja / 12) + 150 g leche entera + 35 g harina Gallo + 15 g proteína en polvo = 353,6 kcal · P 27,325 · HC 33,705 · G 11,943. Etiquetas por 100 g (leche por 100 ml): harina 352/9/75/1,2; leche 63/3,1/4,6/3,6; proteína 376/86/3,7/1,6; huevo 150/12,5/<0,5 (0)/11,1 */
+  {n:"Masa de crepes de proteína", e:"🥞", cat:"Carbohidrato", k:342.53/2.43, p:26.75/2.43, c:33.616/2.43, g:11.0/2.43},   /* por 100 g de masa; se registra en gramos. Por cada huevo (243 g de masa): 1 huevo mediano M Hacendado (53 g) + 140 g leche entera + 35 g harina Gallo + 15 g proteína en polvo = 342,53 kcal · P 26,75 · HC 33,616 · G 11,0. Etiquetas por 100 g (leche por 100 ml): huevo M 141/12/0,7/10; leche 63/3,1/4,6/3,6; harina 352/9/75/1,2; proteína 376/86/3,7/1,6 */
   {n:"Txapata", e:"🥖", cat:"Carbohidrato", marca:"La Vitoriana", k:270, p:8.2, c:57, g:1.0},   /* web La Vitoriana, por 100 g (pieza 680 g); se registra en gramos */
   {n:"Berlina glaseada (donut)", e:"🍩", cat:"Carbohidrato", marca:"La Vitoriana", u:70, k:376, p:7.8, c:37, g:21},   /* web La Vitoriana, por 100 g; 1 ud = 70 g */
   {n:"Miel", e:"🍯", cat:"Carbohidrato", u:7, ul:"cucharada", k:304, p:0.3, c:82.4, g:0},   /* sin etiqueta: valores USDA; 1 cucharada de las de yogur ≈ 7 g */
@@ -1827,7 +1830,7 @@ setTimeout(()=>{ const sp=$('#splash'); if (sp) sp.remove(); }, 2750);
 if ('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 // Si llega una versión nueva mientras la app está abierta, recarga una vez
 // Si hay versión nueva: recarga al momento si acabas de abrir la app (tapado por la pantalla de carga); si no, la verás la próxima vez
-const BUILD='b20261210a';
+const BUILD='b20261216a';
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller){ fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{ const m=t.match(/const BUILD='([^']+)'/); if (m && m[1]!==BUILD && !sessionStorage.getItem('dly-rl-'+m[1])){ sessionStorage.setItem('dly-rl-'+m[1],'1'); caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>location.reload()); } }).catch(()=>{}); }
 if ('serviceWorker' in navigator){ const had=!!navigator.serviceWorker.controller; let rl=false; navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if (rl || !had) return; rl=true; location.reload(); }); }
 const AI_ICON = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>`;
